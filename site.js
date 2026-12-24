@@ -15,7 +15,7 @@
   let requestInView = false;
 
   const el = {};
-  for (const id of ['from-a', 'to-a', 'from-b', 'to-b', 'when-a', 'when-b', 'chosen', 'chosen-total', 'chosen-empty', 'pieces-help', 'form-msg', 'wa', 'copy',
+  for (const id of ['from-a', 'to-a', 'from-b', 'to-b', 'when-a', 'when-b', 'chosen', 'chosen-total', 'chosen-empty', 'pieces-help', 'form-msg', 'wa', 'copy', 'call', 'call-msg',
     'request-form', 'sent', 'sent-text', 'sent-wa', 'sent-copy', 'sent-msg', 'sent-new', 'bar', 'bar-sum', 'switch', 'collection', 'nav',
     'step-dates', 'step-dates-state', 'step-pieces', 'step-pieces-state', 'zoom', 'zoom-photo', 'zoom-title', 'zoom-label', 'zoom-close', 'sent-saved', 'team-link']) el[id] = document.getElementById(id);
   for (const [id] of FIELDS) el[id] = document.getElementById(id);
@@ -200,9 +200,13 @@
       }
     } catch { /* stays quiet */ }
   }
+  let callFor = '';  // the version of the request Call now was pressed on: its reference is then shown by that button
   function noteSaved(id) {
-    if (el['sent-saved'] && state.req.id === id) setText(el['sent-saved'], 'Our team has a copy of this request too. Your reference is R-' + id.slice(0, 6) + '.');
+    if (state.req.id !== id) return;
+    if (el['sent-saved']) setText(el['sent-saved'], 'Our team has a copy of this request too. Your reference is R-' + id.slice(0, 6) + '.');
+    if (el['call-msg'] && callFor === id) setText(el['call-msg'], 'Our team has a copy of this request. Your reference for the call is R-' + id.slice(0, 6) + '.');
   }
+  function dropCallNote() { callFor = ''; if (el['call-msg']) setText(el['call-msg'], ''); }
 
   // ---- what is chosen
   const chosen = () => pieces.filter((p) => state.qty[p.id] > 0).map((p) => ({ id: p.id, name: p.name, qty: state.qty[p.id], unit: p.unit }));
@@ -343,7 +347,10 @@
     el['step-pieces'].classList.toggle('is-done', list.length > 0);
     setText(el['step-pieces-state'], list.length ? totalText(list) + ' chosen' : '');
   }
-  function drawLink() { el.wa.setAttribute('href', WA + '?text=' + encodeURIComponent(requestText())); }
+  function drawLink() {
+    el.wa.setAttribute('href', WA + '?text=' + encodeURIComponent(requestText()));
+    if (callFor && state.req.sig !== contentSig()) dropCallNote();
+  }
   function draw() { drawDates(); drawPieces(); drawChosen(); drawSteps(); drawLink(); }
 
   // ---- checks before sending
@@ -501,6 +508,15 @@
     say(el['form-msg'], ok ? 'Copied. Paste it in a message to us.' : 'Copying is blocked here. Use the WhatsApp button instead.', !ok);
     if (ok) saveRequest();
   });
+  // Calling. The call goes out from a plain link whatever the form holds, and nothing is marked as missing. When the request
+  // is complete the team's desk gets its copy as the call starts, so whoever picks up can see the dates and the furniture.
+  const complete = () => !datesProblem() && chosen().length > 0 && !FIELDS.some(([, key]) => fieldProblem(key));
+  if (el.call) el.call.addEventListener('click', () => {
+    if (!BE || !complete()) { dropCallNote(); return; }
+    stampRequest();
+    callFor = state.req.id;
+    saveRequest();
+  });
   // Enter in a field checks the request and moves to the WhatsApp button; nothing is sent from the form itself.
   el['request-form'].addEventListener('submit', (e) => e.preventDefault());
   el['request-form'].addEventListener('keydown', (e) => {
@@ -518,6 +534,7 @@
     state.qty = {}; state.notes = ''; state.from = ''; state.to = '';
     state.req = { chain: '', seq: 0, id: '', sig: '', done: false };
     touched = false;
+    dropCallNote();
     keep();
     for (const p of pieces) setText(p.note, '');
     el['f-notes'].value = '';
