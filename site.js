@@ -32,13 +32,21 @@
     return s;
   }
 
-  const pieces = $$('.piece').map((node) => ({
-    id: node.dataset.id, name: node.dataset.name, max: parseInt(node.dataset.max, 10) || 0, unit: node.dataset.unit === 'sets' ? 'sets' : 'pcs',
-    about: node.dataset.note || '', kind: ((node.closest('[role="tabpanel"]') || {}).id || '').replace('panel-', ''),
-    node, input: $('.stepper__input', node), less: $('[data-act="less"]', node), more: $('[data-act="more"]', node), note: $('.piece__note', node),
-    photo: $('.piece__photo', node), img: $('.piece__photo img', node), label: $('.piece__label', node),
-  }));
+  // A piece as the page holds it. pic is the mark of a photo uploaded at the desk, shown the mark of the one on screen,
+  // own the photo the page was printed with (none for a piece the desk added later).
+  function adopt(node) {
+    const img = $('.piece__photo img', node);
+    return {
+      id: node.dataset.id, name: node.dataset.name, max: parseInt(node.dataset.max, 10) || 0, unit: node.dataset.unit === 'sets' ? 'sets' : 'pcs',
+      about: node.dataset.note || '', kind: ((node.closest('[role="tabpanel"]') || {}).id || '').replace('panel-', ''),
+      node, input: $('.stepper__input', node), less: $('[data-act="less"]', node), more: $('[data-act="more"]', node), note: $('.piece__note', node),
+      photo: $('.piece__photo', node), img, label: $('.piece__label', node), title: $('.piece__name', node), blank: $('.piece__blank', node), zoom: null,
+      pic: '', shown: '', own: img && img.getAttribute('src') ? { src: img.getAttribute('src'), srcset: img.getAttribute('srcset') || '', sizes: img.getAttribute('sizes') || '' } : null,
+    };
+  }
+  const pieces = $$('.piece').map(adopt);
   const byId = new Map(pieces.map((p) => [p.id, p]));
+  let waiting = {}; // quantities kept on this device for pieces the page has not been told about yet
 
   // ---- days
   const pad = (n) => String(n).padStart(2, '0');
@@ -73,6 +81,7 @@
   // ---- the back office. One small public document says how many of each piece are owned and which are held on which days.
   // Without the settings, or when it cannot be reached, the page works as it always did: up to what we own, request by WhatsApp.
   const BE = (() => { const c = window.VF_BACKEND; return c && typeof c === 'object' && c.projectId && c.apiKey ? c : null; })();
+  const DOCS = BE ? 'projects/' + BE.projectId + '/databases/(default)/documents' : '';
   const API = BE ? 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(BE.projectId) + '/databases/(default)/documents' : '';
   const KEYQ = BE ? '?key=' + encodeURIComponent(BE.apiKey) : '';
   const stock = { ready: false, at: 0, busy: false, owned: new Map(), holds: [], key: '', free: new Map() };
@@ -95,16 +104,187 @@
     const stop = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = setTimeout(() => { if (stop) stop.abort(); }, 8000);
     try {
-      const res = await fetch(API + '/public/stock' + KEYQ, { cache: 'no-store', signal: stop ? stop.signal : undefined });
+      // one call brings the ledger (counts and held days) and the catalogue (what the desk says about each piece)
+      const res = await fetch(API + ':batchGet' + KEYQ, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, cache: 'no-store', signal: stop ? stop.signal : undefined,
+        body: JSON.stringify({ documents: [DOCS + '/public/stock', DOCS + '/public/catalog'] }),
+      });
       if (!res.ok) throw new Error('stock ' + res.status);
-      const got = readStock((await res.json()).fields || {});
+      const rows = await res.json();
+      let ledger = null, cat = null;
+      for (const r of Array.isArray(rows) ? rows : []) {
+        const d = r && r.found;
+        if (!d || typeof d.name !== 'string') continue;
+        if (d.name.endsWith('/public/stock')) ledger = d.fields || {}; else if (d.name.endsWith('/public/catalog')) cat = d.fields || {};
+      }
+      if (!ledger) throw new Error('no ledger');
+      const got = readStock(ledger);
       stock.owned = got.owned; stock.holds = got.holds; stock.ready = true; stock.at = Date.now();
+      try { applyCatalog(cat ? readCatalog(cat) : new Map()); } catch { /* the pieces the page was printed with still work */ }
+      waiting = {};
       fit(); draw();
     } catch { /* the page carries on with what it has */ }
     clearTimeout(timer);
     stock.busy = false;
   }
   const refreshStock = (olderThan) => { if (BE && Date.now() - stock.at > olderThan) loadStock(); };
+
+  // ---- the catalogue. One entry per piece on offer: [name, kind, unit, note, place in the list, photo mark]. A piece the
+  // page was not printed with is added to its list; a printed piece takes the name, note and photo the desk gives it.
+  const KINDS = ['chair', 'sofa', 'table'];
+  const isMark = (v) => typeof v === 'string' && /^[a-z0-9]{4,16}$/.test(v);
+  function readCatalog(fields) {
+    const out = new Map();
+    const a = JSON.parse(fields.items.stringValue);
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return out;
+    for (const [id, e] of Object.entries(a)) {
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(id) || !Array.isArray(e)) continue;
+      const name = typeof e[0] === 'string' ? clean(e[0], 80) : '';
+      if (!name || !KINDS.includes(e[1])) continue;
+      out.set(id, { name, kind: e[1], unit: e[2] === 'sets' ? 'sets' : 'pcs', about: typeof e[3] === 'string' ? clean(e[3], 120) : '', sort: typeof e[4] === 'number' && Number.isFinite(e[4]) ? e[4] : 9999, pic: isMark(e[5]) ? e[5] : '' });
+    }
+    return out;
+  }
+  const gridOf = (kind) => $('#panel-' + kind + ' .pieces');
+  function rename(p, name) {
+    if (p.name === name) return;
+    p.name = name; p.node.dataset.name = name;
+    if (p.title) setText(p.title, name);
+    if (p.img) p.img.alt = name;
+    if (p.blank) setText(p.blank, name.slice(0, 1).toUpperCase());
+    p.less.setAttribute('aria-label', 'One less ' + name);
+    p.more.setAttribute('aria-label', 'One more ' + name);
+    p.input.setAttribute('aria-label', 'How many ' + name);
+    if (p.zoom) p.zoom.setAttribute('aria-label', 'See ' + name + ' larger');
+  }
+  function build(id, c) {
+    const mk = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
+    const node = mk('article', 'piece');
+    node.dataset.id = id; node.dataset.name = c.name; node.dataset.max = String(stock.owned.get(id) || 0); node.dataset.unit = c.unit; node.dataset.note = c.about;
+    const photo = mk('div', 'piece__photo');
+    const img = mk('img'); img.alt = c.name; img.width = 480; img.height = 480; img.decoding = 'async'; img.hidden = true;
+    const blank = mk('span', 'piece__blank'); blank.setAttribute('aria-hidden', 'true'); blank.textContent = c.name.slice(0, 1).toUpperCase();
+    const flag = mk('span', 'piece__flag'); flag.setAttribute('aria-hidden', 'true'); flag.append(icon('check'), 'Added');
+    photo.append(img, blank, flag);
+    const body = mk('div', 'piece__body');
+    const title = mk('h4', 'piece__name'); title.textContent = c.name;
+    const label = mk('p', 'piece__label');
+    const stepper = mk('div', 'stepper');
+    const less = mk('button', 'stepper__btn'); less.type = 'button'; less.dataset.act = 'less'; less.setAttribute('aria-label', 'One less ' + c.name); less.append(icon('minus'));
+    const input = mk('input', 'stepper__input'); input.type = 'text'; input.id = 'qty-' + id; input.inputMode = 'numeric'; input.autocomplete = 'off'; input.placeholder = '0';
+    input.setAttribute('aria-label', 'How many ' + c.name); input.setAttribute('aria-describedby', 'note-' + id);
+    const more = mk('button', 'stepper__btn'); more.type = 'button'; more.dataset.act = 'more'; more.setAttribute('aria-label', 'One more ' + c.name); more.append(icon('plus'));
+    stepper.append(less, input, more);
+    const note = mk('p', 'piece__note'); note.id = 'note-' + id; note.setAttribute('aria-live', 'polite');
+    body.append(title, label, stepper, note);
+    node.append(photo, body);
+    return node;
+  }
+  function applyCatalog(cat) {
+    // new pieces go in at the end of their kind, in the order the desk keeps them
+    const fresh = Array.from(cat).filter(([id]) => !byId.has(id) && stock.owned.has(id)).sort((x, y) => x[1].sort - y[1].sort || x[1].name.localeCompare(y[1].name));
+    for (const [id, c] of fresh) {
+      const grid = gridOf(c.kind);
+      if (!grid || document.getElementById('qty-' + id)) continue;
+      const node = build(id, c);
+      grid.append(node);
+      const p = adopt(node);
+      pieces.push(p); byId.set(id, p);
+      bind(p);
+      const n = waiting[id];
+      if (Number.isInteger(n) && n > 0) state.qty[id] = n; // fitted to what is free straight after
+    }
+    for (const [id, c] of cat) {
+      const p = byId.get(id);
+      if (!p) continue;
+      rename(p, c.name);
+      p.unit = c.unit; p.about = c.about; p.max = stock.owned.get(id) || p.max;
+      if (p.kind !== c.kind) { const grid = gridOf(c.kind); if (grid) { grid.append(p.node); p.kind = c.kind; } }
+      if (p.pic !== c.pic) { p.pic = c.pic; if (!c.pic) ownPhoto(p); }
+      if (p.pic && p.shown !== p.pic) wantPhoto(p);
+    }
+    for (const p of pieces) if (p.pic && !(cat.get(p.id) || {}).pic) { p.pic = ''; ownPhoto(p); }
+    tidyPhotos();
+  }
+
+  // ---- photos uploaded at the desk. Each sits in a small document of its own; it is fetched when the piece comes near
+  // the screen and kept by the browser, so it is fetched once per photo and not on every visit.
+  const okPhoto = (v) => typeof v === 'string' && v.length <= 300000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(v);
+  const picKey = (p) => location.origin + '/__photo/' + p.id + '/' + p.pic;
+  const shelf = () => ('caches' in window ? caches.open('vf-photos-1') : Promise.reject(new Error('no shelf')));
+  const busyPics = new Set();
+  let picSpy = null;
+  function ownPhoto(p) {
+    p.shown = '';
+    p.photo.classList.remove('piece__photo--whole');
+    if (!p.img) return;
+    if (p.own) {
+      p.img.src = p.own.src;
+      if (p.own.srcset) p.img.setAttribute('srcset', p.own.srcset);
+      if (p.own.sizes) p.img.setAttribute('sizes', p.own.sizes);
+      p.img.hidden = false;
+    } else {
+      p.img.hidden = true; p.img.removeAttribute('src');
+      if (p.blank) p.blank.hidden = false;
+      if (p.zoom) p.zoom.hidden = true;
+    }
+  }
+  function showPhoto(p, data, mark) {
+    if (p.pic !== mark || !p.img) return;
+    p.img.removeAttribute('srcset'); p.img.removeAttribute('sizes');
+    p.img.src = data; p.img.hidden = false;
+    p.photo.classList.add('piece__photo--whole');
+    if (p.blank) p.blank.hidden = true;
+    p.shown = mark;
+    addZoom(p);
+    if (p.zoom) p.zoom.hidden = false;
+    if (state.qty[p.id]) { el.chosen.dataset.sig = ''; drawChosen(); }
+  }
+  async function fetchPhoto(p) {
+    const mark = p.pic, key = p.id + ':' + mark;
+    if (!mark || p.shown === mark || busyPics.has(key)) return;
+    busyPics.add(key);
+    let data = '';
+    try { const hit = await (await shelf()).match(picKey(p)); if (hit) data = await hit.text(); } catch { /* fetched afresh instead */ }
+    if (!okPhoto(data)) {
+      data = '';
+      try {
+        const res = await fetch(API + '/public/pic-' + encodeURIComponent(p.id) + KEYQ, { cache: 'no-store' });
+        if (res.ok) {
+          const f = (await res.json()).fields || {};
+          const got = f.data && f.data.stringValue;
+          if (okPhoto(got)) {
+            data = got;
+            try { await (await shelf()).put(picKey(p), new Response(data, { headers: { 'Content-Type': 'text/plain' } })); } catch { /* shown all the same */ }
+          }
+        }
+      } catch { /* tried again the next time the stock is read */ }
+    }
+    busyPics.delete(key);
+    if (data) showPhoto(p, data, mark);
+  }
+  function wantPhoto(p) {
+    if (!('IntersectionObserver' in window)) { fetchPhoto(p); return; }
+    if (!picSpy) {
+      picSpy = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          picSpy.unobserve(en.target);
+          const q = byId.get(en.target.dataset.id);
+          if (q) fetchPhoto(q);
+        }
+      }, { rootMargin: '400px 0px' });
+    }
+    picSpy.unobserve(p.node); picSpy.observe(p.node);
+  }
+  // Photos that were replaced or removed at the desk are dropped from the browser's shelf.
+  async function tidyPhotos() {
+    try {
+      const keep = new Set(pieces.filter((p) => p.pic).map(picKey));
+      const c = await shelf();
+      for (const req of await c.keys()) if (!keep.has(req.url)) c.delete(req);
+    } catch { /* nothing kept, nothing to tidy */ }
+  }
   const offered = (p) => !stock.ready || stock.owned.has(p.id);
   const owned = (p) => (stock.ready ? stock.owned.get(p.id) || 0 : p.max);
   // What is free of each piece across the chosen days: the busiest single day in the range decides. Worked out once per change.
@@ -238,16 +418,18 @@
 
   // ---- keeping the request on this device
   function keep() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* the request still works without it */ }
+    try { localStorage.setItem(KEY, JSON.stringify(Object.keys(waiting).length ? { ...state, qty: { ...waiting, ...state.qty } } : state)); } catch { /* the request still works without it */ }
   }
   function take(saved) {
     if (!saved || typeof saved !== 'object') return;
     for (const k of ['from', 'to', 'name', 'phone', 'event', 'venue', 'notes']) if (typeof saved[k] === 'string') state[k] = saved[k].slice(0, 600);
     if (saved.qty && typeof saved.qty === 'object') {
-      state.qty = {};
+      state.qty = {}; waiting = {};
       for (const [id, n] of Object.entries(saved.qty)) {
         const p = byId.get(id);
         if (p && Number.isInteger(n) && n > 0) state.qty[id] = Math.min(n, p.max);
+        // a piece the desk added is not in the page until the catalogue has been read: its quantity waits for it
+        else if (!p && BE && Number.isInteger(n) && n > 0 && n < 100000 && /^[a-z0-9][a-z0-9-]{0,63}$/.test(id) && Object.keys(waiting).length < 60) waiting[id] = n;
       }
     }
     const a = parse(state.from), b = parse(state.to);
@@ -312,15 +494,17 @@
     const list = chosen();
     const ul = el.chosen;
     // rebuild only when the rows change, so a focused Remove button is not lost while typing elsewhere
-    const sig = list.map((l) => l.id + ':' + l.qty).join('|');
+    const sig = list.map((l) => l.id + ':' + l.qty + ':' + l.name + ':' + (byId.get(l.id) || {}).shown).join('|');
     if (ul.dataset.sig !== sig) {
       ul.dataset.sig = sig;
       ul.textContent = '';
       for (const l of list) {
         const p = byId.get(l.id);
         const li = document.createElement('li');
-        const thumb = document.createElement('img'); thumb.className = 'chosen__thumb'; thumb.alt = ''; thumb.width = 48; thumb.height = 48; thumb.decoding = 'async';
-        thumb.src = p.img ? (p.img.currentSrc || p.img.getAttribute('src')) : '';
+        const src = p.img && !p.img.hidden ? (p.img.currentSrc || p.img.getAttribute('src') || '') : '';
+        let thumb;
+        if (src) { thumb = document.createElement('img'); thumb.alt = ''; thumb.width = 48; thumb.height = 48; thumb.decoding = 'async'; thumb.src = src; thumb.className = 'chosen__thumb' + (p.shown ? ' chosen__thumb--whole' : ''); }
+        else { thumb = document.createElement('span'); thumb.className = 'chosen__thumb chosen__thumb--blank'; thumb.setAttribute('aria-hidden', 'true'); thumb.textContent = l.name.slice(0, 1).toUpperCase(); }
         const name = document.createElement('span'); name.className = 'chosen__name'; name.textContent = l.name;
         const qty = document.createElement('span'); qty.className = 'chosen__qty'; qty.textContent = num(l.qty) + (l.unit === 'sets' ? setsWord(l.qty) : '');
         const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'textbtn'; rm.dataset.remove = l.id; rm.textContent = 'Remove';
@@ -410,7 +594,7 @@
     say(el['form-msg'], '', false);
     keep(); draw();
   }
-  for (const p of pieces) {
+  function bind(p) {
     p.less.addEventListener('click', () => { setText(p.note, ''); setQty(p, (state.qty[p.id] || 0) - 1); });
     p.more.addEventListener('click', () => { setText(p.note, ''); setQty(p, (state.qty[p.id] || 0) + 1); });
     p.input.addEventListener('input', () => {
@@ -424,6 +608,7 @@
     p.input.addEventListener('blur', () => { p.input.value = state.qty[p.id] ? String(state.qty[p.id]) : ''; });
     p.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); p.input.blur(); } });
   }
+  pieces.forEach(bind);
   el.chosen.addEventListener('click', (e) => {
     const b = e.target.closest('[data-remove]');
     if (!b) return;
@@ -548,12 +733,14 @@
 
   // ---- a photo, larger. Each photo gets a button; the dialog closes on its button, on Escape and on a tap outside it.
   const zoom = el.zoom;
+  let addZoom = () => {};
   if (zoom && typeof zoom.showModal === 'function') {
     let opener = null;
     const close = () => { if (zoom.open) zoom.close(); };
-    for (const p of pieces) {
-      if (!p.photo || !p.img) continue;
+    addZoom = (p) => {
+      if (!p.photo || !p.img || p.zoom) return;
       const b = document.createElement('button');
+      p.zoom = b;
       b.type = 'button'; b.className = 'piece__zoom'; b.setAttribute('aria-label', 'See ' + p.name + ' larger');
       const dot = document.createElement('span'); dot.append(icon('magnifying-glass-plus'));
       b.append(dot);
@@ -562,6 +749,7 @@
         const big = document.createElement('img');
         big.alt = p.img.alt; big.width = 480; big.height = 480; big.decoding = 'async';
         big.src = p.img.getAttribute('src');
+        el['zoom-photo'].classList.toggle('zoom__photo--whole', !!p.shown);
         el['zoom-photo'].replaceChildren(big);
         setText(el['zoom-title'], p.name);
         setText(el['zoom-label'], p.label ? p.label.textContent : '');
@@ -572,7 +760,8 @@
         zoom.showModal();
       });
       p.photo.append(b);
-    }
+    };
+    for (const p of pieces) if (p.own) addZoom(p);
     el['zoom-close'].addEventListener('click', close);
     zoom.addEventListener('click', (e) => { if (e.target === zoom) close(); });
     zoom.addEventListener('close', () => {

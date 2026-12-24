@@ -273,6 +273,9 @@ input[type="date"].input::-webkit-calendar-picker-indicator { cursor: pointer; }
 .piece { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); box-shadow: var(--e-1); transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease); }
 .piece__photo { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: calc(var(--r-md) - 1px) calc(var(--r-md) - 1px) 0 0; background: var(--c-sand); }
 .piece__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-3) var(--ease); }
+.piece__photo--whole img { object-fit: contain; }
+.piece__blank { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--font-display); font-size: var(--t-h2); font-weight: 600; line-height: 1; color: var(--text-muted); }
+.piece__blank[hidden], .piece__zoom[hidden] { display: none; }
 .piece__zoom { position: absolute; inset: 0; display: grid; place-items: end; width: 100%; padding: var(--s-2); border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; touch-action: manipulation; }
 .piece__zoom:focus-visible { outline-offset: -4px; }
 .piece__zoom span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--card); color: var(--heading); box-shadow: var(--e-1); }
@@ -332,6 +335,8 @@ input[type="date"].input::-webkit-calendar-picker-indicator { cursor: pointer; }
 .chosen { border-top: 1px solid var(--border); }
 .chosen li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; grid-template-areas: "thumb name rm" "thumb qty rm"; column-gap: var(--s-3); align-items: center; padding-block: 0.625rem; border-bottom: 1px solid var(--border); }
 .chosen__thumb { grid-area: thumb; width: 3rem; height: 3rem; border-radius: var(--r-sm); object-fit: cover; background: var(--c-sand); }
+.chosen__thumb--whole { object-fit: contain; }
+.chosen__thumb--blank { display: grid; place-items: center; font-family: var(--font-display); font-size: var(--t-h3); font-weight: 600; line-height: 1; color: var(--text-muted); }
 .chosen__name { grid-area: name; font-family: var(--font-display); font-size: var(--t-item); font-weight: 600; line-height: 1.2; color: var(--heading); overflow-wrap: anywhere; }
 .chosen__qty { grid-area: qty; font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .chosen li .textbtn { grid-area: rm; }
@@ -405,6 +410,7 @@ html.has-bar .contact { padding-bottom: calc(var(--s-5) + 5.5rem); }
 .zoom::backdrop { background: var(--c-veil); }
 .zoom__photo { aspect-ratio: 1; background: var(--c-sand); }
 .zoom__photo img { width: 100%; height: 100%; object-fit: cover; }
+.zoom__photo--whole img { object-fit: contain; }
 .zoom__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-4); }
 .zoom__meta { display: grid; gap: var(--s-1); min-width: 0; }
 .zoom__title { font-size: var(--t-h3); }
