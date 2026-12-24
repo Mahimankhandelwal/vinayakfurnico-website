@@ -24,6 +24,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.className = 'js';</script>
+<!-- a visit over plain http moves to the secure address -->
+<script>if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -36,6 +38,7 @@
 <symbol id="i-copy" viewBox="0 0 256 256"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></symbol>
 <symbol id="i-couch" viewBox="0 0 256 256"><path d="M240,106.17V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72v34.17A16,16,0,0,0,8,120v48a16,16,0,0,0,16,16h8v16a8,8,0,0,0,16,0V184H208v16a8,8,0,0,0,16,0V184h8a16,16,0,0,0,16-16V120A16,16,0,0,0,240,106.17ZM224,104h-8a16,16,0,0,0-16,16v16H136V72h88ZM120,72v64H56V120a16,16,0,0,0-16-16H32V72Zm112,96H24V120H40v24a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V120h16Z"/></symbol>
 <symbol id="i-envelope-simple" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></symbol>
+<symbol id="i-instagram-logo" viewBox="0 0 256 256"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></symbol>
 <symbol id="i-magnifying-glass-plus" viewBox="0 0 256 256"><path d="M152,112a8,8,0,0,1-8,8H120v24a8,8,0,0,1-16,0V120H80a8,8,0,0,1,0-16h24V80a8,8,0,0,1,16,0v24h24A8,8,0,0,1,152,112Zm77.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88.11,88.11,0,1,1,11.31-11.31l50.07,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"/></symbol>
 <symbol id="i-map-pin" viewBox="0 0 256 256"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></symbol>
 <symbol id="i-minus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></symbol>
@@ -149,7 +152,7 @@
     <div class="sechead">
       <p class="kicker kicker--ink">Step 2 of 3</p>
       <h2 id="h-collection">The collection</h2>
-      <p class="lead" data-js-only>58 designs. Set a quantity on any piece to add it to your request. <span class="by-touch">Tap</span><span class="by-mouse">Click</span> a photo to see it larger.</p>
+      <p class="lead" data-js-only><span data-n-all>58</span> designs. Set a quantity on any piece to add it to your request. <span class="by-touch">Tap</span><span class="by-mouse">Click</span> a photo to see it larger.</p>
       <p class="lead" data-nojs-only>58 designs. Note the pieces you want and message us on WhatsApp.</p>
     </div>
     <div class="switch" id="switch">
@@ -163,7 +166,7 @@
       <section class="panel" role="tabpanel" id="panel-chair" aria-labelledby="tab-chair">
         <h3 class="panel__title">Chairs</h3>
         <div class="pieces">
-          <article class="piece" data-id="acrylic-chair" data-name="Acrylic Chair" data-max="150" data-unit="pcs">
+          <article class="piece" data-id="acrylic-chair" data-name="Acrylic Chair" data-max="150" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/acrylic-chair-480.webp" srcset="img/acrylic-chair-320.webp 320w, img/acrylic-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Acrylic Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Acrylic Chair</h4>
@@ -172,7 +175,7 @@
               <p class="piece__note" id="note-acrylic-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="royal-floral-chair" data-name="Royal Floral Chair" data-max="100" data-unit="pcs">
+          <article class="piece" data-id="royal-floral-chair" data-name="Royal Floral Chair" data-max="100" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/royal-floral-chair-480.webp" srcset="img/royal-floral-chair-320.webp 320w, img/royal-floral-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Royal Floral Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Royal Floral Chair</h4>
@@ -181,7 +184,7 @@
               <p class="piece__note" id="note-royal-floral-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="cane-chair" data-name="Cane Chair" data-max="125" data-unit="pcs">
+          <article class="piece" data-id="cane-chair" data-name="Cane Chair" data-max="125" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/cane-chair-480.webp" srcset="img/cane-chair-320.webp 320w, img/cane-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Cane Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Cane Chair</h4>
@@ -190,7 +193,7 @@
               <p class="piece__note" id="note-cane-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="monarch-paisley-peach" data-name="Monarch Paisley (Peach Carnival)" data-max="40" data-unit="pcs">
+          <article class="piece" data-id="monarch-paisley-peach" data-name="Monarch Paisley (Peach Carnival)" data-max="40" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/monarch-paisley-peach-480.webp" srcset="img/monarch-paisley-peach-320.webp 320w, img/monarch-paisley-peach-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Monarch Paisley (Peach Carnival)" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Monarch Paisley (Peach Carnival)</h4>
@@ -199,7 +202,7 @@
               <p class="piece__note" id="note-monarch-paisley-peach" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="monarch-paisley-yellow" data-name="Monarch Paisley (Yellow Carnival)" data-max="40" data-unit="pcs">
+          <article class="piece" data-id="monarch-paisley-yellow" data-name="Monarch Paisley (Yellow Carnival)" data-max="40" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/monarch-paisley-yellow-480.webp" srcset="img/monarch-paisley-yellow-320.webp 320w, img/monarch-paisley-yellow-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Monarch Paisley (Yellow Carnival)" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Monarch Paisley (Yellow Carnival)</h4>
@@ -208,7 +211,7 @@
               <p class="piece__note" id="note-monarch-paisley-yellow" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="monarch-paisley-pink" data-name="Monarch Paisley (Pink Carnival)" data-max="40" data-unit="pcs">
+          <article class="piece" data-id="monarch-paisley-pink" data-name="Monarch Paisley (Pink Carnival)" data-max="40" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/monarch-paisley-pink-480.webp" srcset="img/monarch-paisley-pink-320.webp 320w, img/monarch-paisley-pink-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Monarch Paisley (Pink Carnival)" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Monarch Paisley (Pink Carnival)</h4>
@@ -217,7 +220,7 @@
               <p class="piece__note" id="note-monarch-paisley-pink" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="eleganzia-arm-chair" data-name="Eleganzia Arm Chair" data-max="125" data-unit="pcs">
+          <article class="piece" data-id="eleganzia-arm-chair" data-name="Eleganzia Arm Chair" data-max="125" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/eleganzia-arm-chair-480.webp" srcset="img/eleganzia-arm-chair-320.webp 320w, img/eleganzia-arm-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Eleganzia Arm Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Eleganzia Arm Chair</h4>
@@ -226,7 +229,7 @@
               <p class="piece__note" id="note-eleganzia-arm-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="gravite-arm-chair" data-name="Gravité Arm Chair" data-max="125" data-unit="pcs">
+          <article class="piece" data-id="gravite-arm-chair" data-name="Gravité Arm Chair" data-max="125" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/gravite-arm-chair-480.webp" srcset="img/gravite-arm-chair-320.webp 320w, img/gravite-arm-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Gravité Arm Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Gravité Arm Chair</h4>
@@ -235,7 +238,7 @@
               <p class="piece__note" id="note-gravite-arm-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="lunella-chair" data-name="Lunella Chair" data-max="120" data-unit="pcs">
+          <article class="piece" data-id="lunella-chair" data-name="Lunella Chair" data-max="120" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/lunella-chair-480.webp" srcset="img/lunella-chair-320.webp 320w, img/lunella-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Lunella Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Lunella Chair</h4>
@@ -244,7 +247,7 @@
               <p class="piece__note" id="note-lunella-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="nero-elegance-chair" data-name="Nero Elegance Chair" data-max="160" data-unit="pcs">
+          <article class="piece" data-id="nero-elegance-chair" data-name="Nero Elegance Chair" data-max="160" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/nero-elegance-chair-480.webp" srcset="img/nero-elegance-chair-320.webp 320w, img/nero-elegance-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Nero Elegance Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Nero Elegance Chair</h4>
@@ -253,7 +256,7 @@
               <p class="piece__note" id="note-nero-elegance-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="royal-blue-dining-chair" data-name="Royal Blue Dining Chair" data-max="120" data-unit="pcs">
+          <article class="piece" data-id="royal-blue-dining-chair" data-name="Royal Blue Dining Chair" data-max="120" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/royal-blue-dining-chair-480.webp" srcset="img/royal-blue-dining-chair-320.webp 320w, img/royal-blue-dining-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Royal Blue Dining Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Royal Blue Dining Chair</h4>
@@ -262,7 +265,7 @@
               <p class="piece__note" id="note-royal-blue-dining-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="royal-maroon-chair" data-name="Royal Maroon Chair" data-max="160" data-unit="pcs">
+          <article class="piece" data-id="royal-maroon-chair" data-name="Royal Maroon Chair" data-max="160" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/royal-maroon-chair-480.webp" srcset="img/royal-maroon-chair-320.webp 320w, img/royal-maroon-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Royal Maroon Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Royal Maroon Chair</h4>
@@ -271,7 +274,7 @@
               <p class="piece__note" id="note-royal-maroon-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="forest-green-chair" data-name="Forest Green Chair" data-max="120" data-unit="pcs">
+          <article class="piece" data-id="forest-green-chair" data-name="Forest Green Chair" data-max="120" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/forest-green-chair-480.webp" srcset="img/forest-green-chair-320.webp 320w, img/forest-green-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Forest Green Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Forest Green Chair</h4>
@@ -280,7 +283,7 @@
               <p class="piece__note" id="note-forest-green-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="terracotta-chair" data-name="Terracotta Chair" data-max="120" data-unit="pcs">
+          <article class="piece" data-id="terracotta-chair" data-name="Terracotta Chair" data-max="120" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/terracotta-chair-480.webp" srcset="img/terracotta-chair-320.webp 320w, img/terracotta-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Terracotta Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Terracotta Chair</h4>
@@ -289,7 +292,7 @@
               <p class="piece__note" id="note-terracotta-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="golden-shivari-chair" data-name="Golden Shivari Chair" data-max="200" data-unit="pcs">
+          <article class="piece" data-id="golden-shivari-chair" data-name="Golden Shivari Chair" data-max="200" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/golden-shivari-chair-480.webp" srcset="img/golden-shivari-chair-320.webp 320w, img/golden-shivari-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Golden Shivari Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Golden Shivari Chair</h4>
@@ -298,7 +301,7 @@
               <p class="piece__note" id="note-golden-shivari-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="ivory-elegance-chair" data-name="Ivory Elegance Chair" data-max="160" data-unit="pcs">
+          <article class="piece" data-id="ivory-elegance-chair" data-name="Ivory Elegance Chair" data-max="160" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/ivory-elegance-chair-480.webp" srcset="img/ivory-elegance-chair-320.webp 320w, img/ivory-elegance-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Ivory Elegance Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Ivory Elegance Chair</h4>
@@ -307,7 +310,7 @@
               <p class="piece__note" id="note-ivory-elegance-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="black-lion-chair" data-name="Black Lion Chair" data-max="200" data-unit="pcs">
+          <article class="piece" data-id="black-lion-chair" data-name="Black Lion Chair" data-max="200" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/black-lion-chair-480.webp" srcset="img/black-lion-chair-320.webp 320w, img/black-lion-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Black Lion Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Black Lion Chair</h4>
@@ -316,7 +319,7 @@
               <p class="piece__note" id="note-black-lion-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rattan-peacock-chair" data-name="Rattan Peacock Chair" data-max="2" data-unit="pcs">
+          <article class="piece" data-id="rattan-peacock-chair" data-name="Rattan Peacock Chair" data-max="2" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/rattan-peacock-chair-480.webp" srcset="img/rattan-peacock-chair-320.webp 320w, img/rattan-peacock-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rattan Peacock Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rattan Peacock Chair</h4>
@@ -325,7 +328,7 @@
               <p class="piece__note" id="note-rattan-peacock-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="white-chiavari" data-name="White Chiavari" data-max="200" data-unit="pcs">
+          <article class="piece" data-id="white-chiavari" data-name="White Chiavari" data-max="200" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/white-chiavari-480.webp" srcset="img/white-chiavari-320.webp 320w, img/white-chiavari-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="White Chiavari" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">White Chiavari</h4>
@@ -334,7 +337,7 @@
               <p class="piece__note" id="note-white-chiavari" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="cross-back-chair-white" data-name="Cross Back Chair White" data-max="120" data-unit="pcs">
+          <article class="piece" data-id="cross-back-chair-white" data-name="Cross Back Chair White" data-max="120" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/cross-back-chair-white-480.webp" srcset="img/cross-back-chair-white-320.webp 320w, img/cross-back-chair-white-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Cross Back Chair White" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Cross Back Chair White</h4>
@@ -343,7 +346,7 @@
               <p class="piece__note" id="note-cross-back-chair-white" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="cross-back-chair-brown" data-name="Cross Back Chair Brown" data-max="120" data-unit="pcs">
+          <article class="piece" data-id="cross-back-chair-brown" data-name="Cross Back Chair Brown" data-max="120" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/cross-back-chair-brown-480.webp" srcset="img/cross-back-chair-brown-320.webp 320w, img/cross-back-chair-brown-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Cross Back Chair Brown" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Cross Back Chair Brown</h4>
@@ -352,7 +355,7 @@
               <p class="piece__note" id="note-cross-back-chair-brown" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="royal-silver-vedi-chair" data-name="Royal Silver Vedi Chair" data-max="4" data-unit="pcs">
+          <article class="piece" data-id="royal-silver-vedi-chair" data-name="Royal Silver Vedi Chair" data-max="4" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/royal-silver-vedi-chair-480.webp" srcset="img/royal-silver-vedi-chair-320.webp 320w, img/royal-silver-vedi-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Royal Silver Vedi Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Royal Silver Vedi Chair</h4>
@@ -361,7 +364,7 @@
               <p class="piece__note" id="note-royal-silver-vedi-chair" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="heritage-accent-chair" data-name="Heritage Accent Chair" data-max="4" data-unit="pcs">
+          <article class="piece" data-id="heritage-accent-chair" data-name="Heritage Accent Chair" data-max="4" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/heritage-accent-chair-480.webp" srcset="img/heritage-accent-chair-320.webp 320w, img/heritage-accent-chair-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Heritage Accent Chair" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Heritage Accent Chair</h4>
@@ -375,7 +378,7 @@
       <section class="panel" role="tabpanel" id="panel-sofa" aria-labelledby="tab-sofa">
         <h3 class="panel__title">Sofas and lounges</h3>
         <div class="pieces">
-          <article class="piece" data-id="black-luxe-sofa" data-name="Black Luxe Sofa" data-max="24" data-unit="pcs">
+          <article class="piece" data-id="black-luxe-sofa" data-name="Black Luxe Sofa" data-max="24" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/black-luxe-sofa-480.webp" srcset="img/black-luxe-sofa-320.webp 320w, img/black-luxe-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Black Luxe Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Black Luxe Sofa</h4>
@@ -384,7 +387,7 @@
               <p class="piece__note" id="note-black-luxe-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="regal-maroon-sofa" data-name="Regal Maroon Sofa" data-max="12" data-unit="pcs">
+          <article class="piece" data-id="regal-maroon-sofa" data-name="Regal Maroon Sofa" data-max="12" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/regal-maroon-sofa-480.webp" srcset="img/regal-maroon-sofa-320.webp 320w, img/regal-maroon-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Regal Maroon Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Regal Maroon Sofa</h4>
@@ -393,7 +396,7 @@
               <p class="piece__note" id="note-regal-maroon-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="emerald-green-sofa" data-name="Emerald Green Sofa" data-max="18" data-unit="pcs">
+          <article class="piece" data-id="emerald-green-sofa" data-name="Emerald Green Sofa" data-max="18" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/emerald-green-sofa-480.webp" srcset="img/emerald-green-sofa-320.webp 320w, img/emerald-green-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Emerald Green Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Emerald Green Sofa</h4>
@@ -402,7 +405,7 @@
               <p class="piece__note" id="note-emerald-green-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="ivory-classic-sofa" data-name="Ivory Classic Sofa" data-max="24" data-unit="pcs">
+          <article class="piece" data-id="ivory-classic-sofa" data-name="Ivory Classic Sofa" data-max="24" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/ivory-classic-sofa-480.webp" srcset="img/ivory-classic-sofa-320.webp 320w, img/ivory-classic-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Ivory Classic Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Ivory Classic Sofa</h4>
@@ -411,7 +414,7 @@
               <p class="piece__note" id="note-ivory-classic-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="orange-luxe-sofa" data-name="Orange Luxe Sofa" data-max="12" data-unit="pcs">
+          <article class="piece" data-id="orange-luxe-sofa" data-name="Orange Luxe Sofa" data-max="12" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/orange-luxe-sofa-480.webp" srcset="img/orange-luxe-sofa-320.webp 320w, img/orange-luxe-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Orange Luxe Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Orange Luxe Sofa</h4>
@@ -420,7 +423,7 @@
               <p class="piece__note" id="note-orange-luxe-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="yellow-luxe-sofa" data-name="Yellow Luxe Sofa" data-max="12" data-unit="pcs">
+          <article class="piece" data-id="yellow-luxe-sofa" data-name="Yellow Luxe Sofa" data-max="12" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/yellow-luxe-sofa-480.webp" srcset="img/yellow-luxe-sofa-320.webp 320w, img/yellow-luxe-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Yellow Luxe Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Yellow Luxe Sofa</h4>
@@ -429,7 +432,7 @@
               <p class="piece__note" id="note-yellow-luxe-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="pink-royale-sofa" data-name="Pink Royale Sofa" data-max="12" data-unit="pcs">
+          <article class="piece" data-id="pink-royale-sofa" data-name="Pink Royale Sofa" data-max="12" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/pink-royale-sofa-480.webp" srcset="img/pink-royale-sofa-320.webp 320w, img/pink-royale-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Pink Royale Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Pink Royale Sofa</h4>
@@ -438,7 +441,7 @@
               <p class="piece__note" id="note-pink-royale-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="lavender-sofa" data-name="Lavender Sofa" data-max="12" data-unit="pcs">
+          <article class="piece" data-id="lavender-sofa" data-name="Lavender Sofa" data-max="12" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/lavender-sofa-480.webp" srcset="img/lavender-sofa-320.webp 320w, img/lavender-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Lavender Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Lavender Sofa</h4>
@@ -447,7 +450,7 @@
               <p class="piece__note" id="note-lavender-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="blue-luxe-sofa" data-name="Blue Luxe Sofa" data-max="12" data-unit="pcs">
+          <article class="piece" data-id="blue-luxe-sofa" data-name="Blue Luxe Sofa" data-max="12" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/blue-luxe-sofa-480.webp" srcset="img/blue-luxe-sofa-320.webp 320w, img/blue-luxe-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Blue Luxe Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Blue Luxe Sofa</h4>
@@ -456,7 +459,7 @@
               <p class="piece__note" id="note-blue-luxe-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="aurum-black" data-name="Aurum Black" data-max="12" data-unit="sets">
+          <article class="piece" data-id="aurum-black" data-name="Aurum Black" data-max="12" data-unit="sets" data-note="Set of 3 + 1 + 1">
             <div class="piece__photo"><img src="img/aurum-black-480.webp" srcset="img/aurum-black-320.webp 320w, img/aurum-black-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Aurum Black" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Aurum Black</h4>
@@ -465,7 +468,7 @@
               <p class="piece__note" id="note-aurum-black" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="sage-green-sofa" data-name="Sage Green Sofa" data-max="12" data-unit="pcs">
+          <article class="piece" data-id="sage-green-sofa" data-name="Sage Green Sofa" data-max="12" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/sage-green-sofa-480.webp" srcset="img/sage-green-sofa-320.webp 320w, img/sage-green-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Sage Green Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Sage Green Sofa</h4>
@@ -474,7 +477,7 @@
               <p class="piece__note" id="note-sage-green-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rattan-lounge-sofa" data-name="Rattan Lounge Sofa" data-max="12" data-unit="sets">
+          <article class="piece" data-id="rattan-lounge-sofa" data-name="Rattan Lounge Sofa" data-max="12" data-unit="sets" data-note="">
             <div class="piece__photo"><img src="img/rattan-lounge-sofa-480.webp" srcset="img/rattan-lounge-sofa-320.webp 320w, img/rattan-lounge-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rattan Lounge Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rattan Lounge Sofa</h4>
@@ -483,7 +486,7 @@
               <p class="piece__note" id="note-rattan-lounge-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rattan-daybed-sofa" data-name="Rattan Daybed Sofa" data-max="12" data-unit="sets">
+          <article class="piece" data-id="rattan-daybed-sofa" data-name="Rattan Daybed Sofa" data-max="12" data-unit="sets" data-note="">
             <div class="piece__photo"><img src="img/rattan-daybed-sofa-480.webp" srcset="img/rattan-daybed-sofa-320.webp 320w, img/rattan-daybed-sofa-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rattan Daybed Sofa" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rattan Daybed Sofa</h4>
@@ -492,7 +495,7 @@
               <p class="piece__note" id="note-rattan-daybed-sofa" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="royal-heritage-sofa-set" data-name="Royal Heritage Sofa Set" data-max="12" data-unit="sets">
+          <article class="piece" data-id="royal-heritage-sofa-set" data-name="Royal Heritage Sofa Set" data-max="12" data-unit="sets" data-note="3 seater with single sofas">
             <div class="piece__photo"><img src="img/royal-heritage-sofa-set-480.webp" srcset="img/royal-heritage-sofa-set-320.webp 320w, img/royal-heritage-sofa-set-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Royal Heritage Sofa Set" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Royal Heritage Sofa Set</h4>
@@ -501,7 +504,7 @@
               <p class="piece__note" id="note-royal-heritage-sofa-set" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="cane-sofa-set" data-name="Cane Sofa Set" data-max="12" data-unit="sets">
+          <article class="piece" data-id="cane-sofa-set" data-name="Cane Sofa Set" data-max="12" data-unit="sets" data-note="3 seater, 2 seater, 2 chairs, centre table">
             <div class="piece__photo"><img src="img/cane-sofa-set-480.webp" srcset="img/cane-sofa-set-320.webp 320w, img/cane-sofa-set-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Cane Sofa Set" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Cane Sofa Set</h4>
@@ -510,7 +513,7 @@
               <p class="piece__note" id="note-cane-sofa-set" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="royal-canopy-lounge" data-name="Royal Canopy Lounge" data-max="4" data-unit="pcs">
+          <article class="piece" data-id="royal-canopy-lounge" data-name="Royal Canopy Lounge" data-max="4" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/royal-canopy-lounge-480.webp" srcset="img/royal-canopy-lounge-320.webp 320w, img/royal-canopy-lounge-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Royal Canopy Lounge" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Royal Canopy Lounge</h4>
@@ -519,7 +522,7 @@
               <p class="piece__note" id="note-royal-canopy-lounge" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="ivory-crest-lounge-set" data-name="Ivory Crest Lounge Set" data-max="12" data-unit="sets">
+          <article class="piece" data-id="ivory-crest-lounge-set" data-name="Ivory Crest Lounge Set" data-max="12" data-unit="sets" data-note="">
             <div class="piece__photo"><img src="img/ivory-crest-lounge-set-480.webp" srcset="img/ivory-crest-lounge-set-320.webp 320w, img/ivory-crest-lounge-set-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Ivory Crest Lounge Set" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Ivory Crest Lounge Set</h4>
@@ -528,7 +531,7 @@
               <p class="piece__note" id="note-ivory-crest-lounge-set" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="curve-lounge-couch" data-name="Curve Lounge Couch" data-max="1" data-unit="pcs">
+          <article class="piece" data-id="curve-lounge-couch" data-name="Curve Lounge Couch" data-max="1" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/curve-lounge-couch-480.webp" srcset="img/curve-lounge-couch-320.webp 320w, img/curve-lounge-couch-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Curve Lounge Couch" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Curve Lounge Couch</h4>
@@ -537,7 +540,7 @@
               <p class="piece__note" id="note-curve-lounge-couch" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="modern-curve-couch" data-name="Modern Curve Couch" data-max="1" data-unit="pcs">
+          <article class="piece" data-id="modern-curve-couch" data-name="Modern Curve Couch" data-max="1" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/modern-curve-couch-480.webp" srcset="img/modern-curve-couch-320.webp 320w, img/modern-curve-couch-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Modern Curve Couch" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Modern Curve Couch</h4>
@@ -551,7 +554,7 @@
       <section class="panel" role="tabpanel" id="panel-table" aria-labelledby="tab-table">
         <h3 class="panel__title">Tables</h3>
         <div class="pieces">
-          <article class="piece" data-id="marble-accent-table" data-name="Marble Accent Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="marble-accent-table" data-name="Marble Accent Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/marble-accent-table-480.webp" srcset="img/marble-accent-table-320.webp 320w, img/marble-accent-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Marble Accent Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Marble Accent Table</h4>
@@ -560,7 +563,7 @@
               <p class="piece__note" id="note-marble-accent-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="luxury-accent-table" data-name="Luxury Accent Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="luxury-accent-table" data-name="Luxury Accent Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/luxury-accent-table-480.webp" srcset="img/luxury-accent-table-320.webp 320w, img/luxury-accent-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Luxury Accent Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Luxury Accent Table</h4>
@@ -569,7 +572,7 @@
               <p class="piece__note" id="note-luxury-accent-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="cane-round-side-table" data-name="Cane Round Side Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="cane-round-side-table" data-name="Cane Round Side Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/cane-round-side-table-480.webp" srcset="img/cane-round-side-table-320.webp 320w, img/cane-round-side-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Cane Round Side Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Cane Round Side Table</h4>
@@ -578,7 +581,7 @@
               <p class="piece__note" id="note-cane-round-side-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="cane-round-end-table" data-name="Cane Round End Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="cane-round-end-table" data-name="Cane Round End Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/cane-round-end-table-480.webp" srcset="img/cane-round-end-table-320.webp 320w, img/cane-round-end-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Cane Round End Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Cane Round End Table</h4>
@@ -587,7 +590,7 @@
               <p class="piece__note" id="note-cane-round-end-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rattan-oval-coffee-table" data-name="Rattan Oval Coffee Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="rattan-oval-coffee-table" data-name="Rattan Oval Coffee Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/rattan-oval-coffee-table-480.webp" srcset="img/rattan-oval-coffee-table-320.webp 320w, img/rattan-oval-coffee-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rattan Oval Coffee Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rattan Oval Coffee Table</h4>
@@ -596,7 +599,7 @@
               <p class="piece__note" id="note-rattan-oval-coffee-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rattan-round-coffee-table" data-name="Rattan Round Coffee Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="rattan-round-coffee-table" data-name="Rattan Round Coffee Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/rattan-round-coffee-table-480.webp" srcset="img/rattan-round-coffee-table-320.webp 320w, img/rattan-round-coffee-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rattan Round Coffee Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rattan Round Coffee Table</h4>
@@ -605,7 +608,7 @@
               <p class="piece__note" id="note-rattan-round-coffee-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="white-italian-coffee-table" data-name="White Italian Coffee Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="white-italian-coffee-table" data-name="White Italian Coffee Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/white-italian-coffee-table-480.webp" srcset="img/white-italian-coffee-table-320.webp 320w, img/white-italian-coffee-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="White Italian Coffee Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">White Italian Coffee Table</h4>
@@ -614,7 +617,7 @@
               <p class="piece__note" id="note-white-italian-coffee-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="italian-side-table" data-name="Italian Side Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="italian-side-table" data-name="Italian Side Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/italian-side-table-480.webp" srcset="img/italian-side-table-320.webp 320w, img/italian-side-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Italian Side Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Italian Side Table</h4>
@@ -623,7 +626,7 @@
               <p class="piece__note" id="note-italian-side-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rattan-round-side-table" data-name="Rattan Round Side Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="rattan-round-side-table" data-name="Rattan Round Side Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/rattan-round-side-table-480.webp" srcset="img/rattan-round-side-table-320.webp 320w, img/rattan-round-side-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rattan Round Side Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rattan Round Side Table</h4>
@@ -632,7 +635,7 @@
               <p class="piece__note" id="note-rattan-round-side-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rattan-tv-console-table" data-name="Rattan TV Console Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="rattan-tv-console-table" data-name="Rattan TV Console Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/rattan-tv-console-table-480.webp" srcset="img/rattan-tv-console-table-320.webp 320w, img/rattan-tv-console-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rattan TV Console Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rattan TV Console Table</h4>
@@ -641,7 +644,7 @@
               <p class="piece__note" id="note-rattan-tv-console-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="rectangle-italian-coffee-table" data-name="Rectangle Italian Coffee Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="rectangle-italian-coffee-table" data-name="Rectangle Italian Coffee Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/rectangle-italian-coffee-table-480.webp" srcset="img/rectangle-italian-coffee-table-320.webp 320w, img/rectangle-italian-coffee-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Rectangle Italian Coffee Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Rectangle Italian Coffee Table</h4>
@@ -650,7 +653,7 @@
               <p class="piece__note" id="note-rectangle-italian-coffee-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="round-wood-coffee-table" data-name="Round Wood Coffee Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="round-wood-coffee-table" data-name="Round Wood Coffee Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/round-wood-coffee-table-480.webp" srcset="img/round-wood-coffee-table-320.webp 320w, img/round-wood-coffee-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Round Wood Coffee Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Round Wood Coffee Table</h4>
@@ -659,7 +662,7 @@
               <p class="piece__note" id="note-round-wood-coffee-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="conical-side-table" data-name="Conical Side Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="conical-side-table" data-name="Conical Side Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/conical-side-table-480.webp" srcset="img/conical-side-table-320.webp 320w, img/conical-side-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Conical Side Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Conical Side Table</h4>
@@ -668,7 +671,7 @@
               <p class="piece__note" id="note-conical-side-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="fluted-round-side-table" data-name="Fluted Round Side Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="fluted-round-side-table" data-name="Fluted Round Side Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/fluted-round-side-table-480.webp" srcset="img/fluted-round-side-table-320.webp 320w, img/fluted-round-side-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Fluted Round Side Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Fluted Round Side Table</h4>
@@ -677,7 +680,7 @@
               <p class="piece__note" id="note-fluted-round-side-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="slatted-round-side-table" data-name="Slatted Round Side Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="slatted-round-side-table" data-name="Slatted Round Side Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/slatted-round-side-table-480.webp" srcset="img/slatted-round-side-table-320.webp 320w, img/slatted-round-side-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Slatted Round Side Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Slatted Round Side Table</h4>
@@ -686,7 +689,7 @@
               <p class="piece__note" id="note-slatted-round-side-table" aria-live="polite"></p>
             </div>
           </article>
-          <article class="piece" data-id="slatted-wood-coffee-table" data-name="Slatted Wood Coffee Table" data-max="8" data-unit="pcs">
+          <article class="piece" data-id="slatted-wood-coffee-table" data-name="Slatted Wood Coffee Table" data-max="8" data-unit="pcs" data-note="">
             <div class="piece__photo"><img src="img/slatted-wood-coffee-table-480.webp" srcset="img/slatted-wood-coffee-table-320.webp 320w, img/slatted-wood-coffee-table-480.webp 480w" sizes="(max-width: 22.49rem) 90vw, (min-width: 64rem) 17rem, (min-width: 40rem) 30vw, 46vw" width="480" height="480" alt="Slatted Wood Coffee Table" loading="lazy" decoding="async"><span class="piece__flag" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>Added</span></div>
             <div class="piece__body">
               <h4 class="piece__name">Slatted Wood Coffee Table</h4>
@@ -808,6 +811,7 @@
     <div class="card sent" id="sent" tabindex="-1" hidden>
       <p class="sent__title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check-circle"></use></svg><span>Now press send in WhatsApp</span></p>
       <p>Your request is written out there. We reply to confirm what is free on your dates and the rent.</p>
+      <p class="sent__saved" id="sent-saved" role="status" aria-live="polite"></p>
       <pre id="sent-text"></pre>
       <div class="actions">
         <a class="btn btn--line btn--wide" id="sent-wa" href="https://wa.me/917976255514" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"></use></svg><span>Open WhatsApp again</span></a>
@@ -835,6 +839,7 @@
           <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg><span class="contacts__who">Vinayak Rathi</span><a href="tel:+917976255514">79762 55514</a></li>
           <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg><span class="contacts__who">Ankit Modi</span><a href="tel:+917976492108">79764 92108</a></li>
           <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"></use></svg><span class="contacts__who">WhatsApp</span><a href="https://wa.me/917976255514" target="_blank" rel="noopener">Message 79762 55514</a></li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-instagram-logo"></use></svg><span class="contacts__who">Instagram</span><a href="https://www.instagram.com/vinayak_furnico/" target="_blank" rel="noopener">@vinayak_furnico</a></li>
           <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope-simple"></use></svg><span class="contacts__who">Email</span><a href="mailto:Vinayakfurnico@gmail.com">Vinayakfurnico@gmail.com</a></li>
           <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-map-pin"></use></svg><span class="contacts__who">City</span><span class="contacts__val">Jaipur</span></li>
         </ul>
@@ -842,6 +847,7 @@
     </div>
     <div class="contact__base">
       <p>Vinayak Furnico, Jaipur.</p>
+      <a class="contact__team" id="team-link" href="/" rel="nofollow" hidden>Team sign in</a>
       <a class="contact__top" href="#top"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg><span>Back to top</span></a>
     </div>
   </div>
@@ -865,6 +871,7 @@
   </div>
 </dialog>
 
+<script src="backend-config.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

@@ -285,6 +285,8 @@ input[type="date"].input::-webkit-calendar-picker-indicator { cursor: pointer; }
 .piece__label { font-size: var(--t-small); line-height: 1.4; color: var(--text-muted); }
 .piece__note { font-size: var(--t-small); line-height: 1.4; font-weight: 500; color: var(--c-goldink); }
 .piece__note:empty { display: none; }
+.piece--full .piece__label { color: var(--danger); font-weight: 500; }
+.piece--full .piece__photo img { opacity: 0.55; }
 .stepper { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: var(--s-1); margin-top: var(--s-2); }
 .stepper__btn { display: grid; place-items: center; min-height: 2.75rem; padding: 0; border: 1px solid var(--border-control); border-radius: var(--r-sm); background: var(--card); color: var(--heading); touch-action: manipulation; transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
 .stepper__btn:active:not(:disabled) { transform: scale(0.94); }
@@ -341,6 +343,8 @@ input[type="date"].input::-webkit-calendar-picker-indicator { cursor: pointer; }
 .sent { display: grid; gap: var(--s-4); max-width: 44rem; }
 .sent__title { display: flex; align-items: center; gap: 0.625rem; font-family: var(--font-display); font-size: var(--t-h3); font-weight: 600; line-height: 1.15; color: var(--heading); }
 .sent__title .icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--success); }
+.sent__saved { font-size: var(--t-small); line-height: 1.45; font-weight: 500; color: var(--success); }
+.sent__saved:empty { display: none; }
 .sent pre { padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); font: 400 var(--t-sub)/1.55 var(--font-body); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .sent .actions { margin-top: 0; justify-items: start; }
 .sent .actions .btn { justify-self: stretch; }
@@ -377,6 +381,8 @@ input[type="date"].input::-webkit-calendar-picker-indicator { cursor: pointer; }
 @media (hover: hover) { .contacts a:hover { text-decoration-thickness: 2px; } }
 .contact__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-5); margin-top: var(--s-7); padding-top: var(--s-4); border-top: 1px solid var(--c-navy3); font-size: var(--t-small); }
 .contact__top { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 2.75rem; color: var(--on-primary); font-weight: 500; text-decoration: none; }
+.contact__team { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--c-onnavy2); text-decoration: underline; text-decoration-color: var(--c-navy3); text-underline-offset: 0.25em; }
+@media (hover: hover) { .contact__team:hover { color: var(--on-primary); text-decoration-color: var(--c-goldlit); } }
 .contact__top .icon { width: var(--icon-sm); height: var(--icon-sm); color: var(--c-goldlit); }
 @media (hover: hover) { .contact__top:hover { text-decoration: underline; text-decoration-color: var(--c-goldlit); text-underline-offset: 0.25em; } }
 html.has-bar .contact { padding-bottom: calc(var(--s-5) + 5.5rem); }

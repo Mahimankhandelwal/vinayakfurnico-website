@@ -1,5 +1,6 @@
 // Vinayak Furnico showroom, public booking request. The page is plain HTML; this script adds the dates, the quantities, the larger photos
-// and the request, which leaves the page as a WhatsApp message to the team.
+// and the request, which leaves the page as a WhatsApp message to the team. When the page has the back office's settings it also
+// shows what is free on the chosen days and hands the team's desk a copy of each request.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -9,14 +10,14 @@
   const MAX_DAYS = 90;
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const FIELDS = [['f-name', 'name'], ['f-phone', 'phone'], ['f-event', 'event'], ['f-venue', 'venue'], ['f-notes', 'notes']];
-  const state = { from: '', to: '', qty: {}, name: '', phone: '', event: '', venue: '', notes: '' };
+  const state = { from: '', to: '', qty: {}, name: '', phone: '', event: '', venue: '', notes: '', req: { chain: '', seq: 0, id: '', sig: '', done: false } };
   let touched = false;      // set once the visitor has tried to send: what is missing then shows, and clears as it is fixed
   let requestInView = false;
 
   const el = {};
   for (const id of ['from-a', 'to-a', 'from-b', 'to-b', 'when-a', 'when-b', 'chosen', 'chosen-total', 'chosen-empty', 'pieces-help', 'form-msg', 'wa', 'copy',
     'request-form', 'sent', 'sent-text', 'sent-wa', 'sent-copy', 'sent-msg', 'sent-new', 'bar', 'bar-sum', 'switch', 'collection', 'nav',
-    'step-dates', 'step-dates-state', 'step-pieces', 'step-pieces-state', 'zoom', 'zoom-photo', 'zoom-title', 'zoom-label', 'zoom-close']) el[id] = document.getElementById(id);
+    'step-dates', 'step-dates-state', 'step-pieces', 'step-pieces-state', 'zoom', 'zoom-photo', 'zoom-title', 'zoom-label', 'zoom-close', 'sent-saved', 'team-link']) el[id] = document.getElementById(id);
   for (const [id] of FIELDS) el[id] = document.getElementById(id);
   if (!el['request-form'] || !el.wa) return;
   const WA = (el.wa.getAttribute('href') || '').split('?')[0];
@@ -33,6 +34,7 @@
 
   const pieces = $$('.piece').map((node) => ({
     id: node.dataset.id, name: node.dataset.name, max: parseInt(node.dataset.max, 10) || 0, unit: node.dataset.unit === 'sets' ? 'sets' : 'pcs',
+    about: node.dataset.note || '', kind: ((node.closest('[role="tabpanel"]') || {}).id || '').replace('panel-', ''),
     node, input: $('.stepper__input', node), less: $('[data-act="less"]', node), more: $('[data-act="more"]', node), note: $('.piece__note', node),
     photo: $('.piece__photo', node), img: $('.piece__photo img', node), label: $('.piece__label', node),
   }));
@@ -68,6 +70,140 @@
     return '';
   }
 
+  // ---- the back office. One small public document says how many of each piece are owned and which are held on which days.
+  // Without the settings, or when it cannot be reached, the page works as it always did: up to what we own, request by WhatsApp.
+  const BE = (() => { const c = window.VF_BACKEND; return c && typeof c === 'object' && c.projectId && c.apiKey ? c : null; })();
+  const API = BE ? 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(BE.projectId) + '/databases/(default)/documents' : '';
+  const KEYQ = BE ? '?key=' + encodeURIComponent(BE.apiKey) : '';
+  const stock = { ready: false, at: 0, busy: false, owned: new Map(), holds: [], key: '', free: new Map() };
+  const whole = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0);
+  function readStock(fields) {
+    const a = JSON.parse(fields.items.stringValue), b = JSON.parse(fields.holds.stringValue);
+    if (!a || typeof a !== 'object' || Array.isArray(a) || !Array.isArray(b)) throw new Error('stock');
+    const owned = new Map(), holds = [];
+    for (const [id, q] of Object.entries(a)) if (id && typeof q === 'number' && Number.isFinite(q)) owned.set(id, whole(q));
+    for (const row of b) {
+      if (!Array.isArray(row) || !parse(row[1]) || !parse(row[2]) || row[2] < row[1] || !row[3] || typeof row[3] !== 'object') continue;
+      const lines = Object.entries(row[3]).filter(([id, q]) => id && whole(q) > 0).map(([id, q]) => [id, whole(q)]);
+      if (lines.length) holds.push({ from: row[1], to: row[2], lines });
+    }
+    return { owned, holds };
+  }
+  async function loadStock() {
+    if (!BE || stock.busy) return;
+    stock.busy = true;
+    const stop = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = setTimeout(() => { if (stop) stop.abort(); }, 8000);
+    try {
+      const res = await fetch(API + '/public/stock' + KEYQ, { cache: 'no-store', signal: stop ? stop.signal : undefined });
+      if (!res.ok) throw new Error('stock ' + res.status);
+      const got = readStock((await res.json()).fields || {});
+      stock.owned = got.owned; stock.holds = got.holds; stock.ready = true; stock.at = Date.now();
+      fit(); draw();
+    } catch { /* the page carries on with what it has */ }
+    clearTimeout(timer);
+    stock.busy = false;
+  }
+  const refreshStock = (olderThan) => { if (BE && Date.now() - stock.at > olderThan) loadStock(); };
+  const offered = (p) => !stock.ready || stock.owned.has(p.id);
+  const owned = (p) => (stock.ready ? stock.owned.get(p.id) || 0 : p.max);
+  // What is free of each piece across the chosen days: the busiest single day in the range decides. Worked out once per change.
+  function freeMap() {
+    const key = stock.at + '|' + state.from + '|' + state.to;
+    if (stock.key === key) return stock.free;
+    const out = new Map();
+    if (stock.ready && !datesProblem()) {
+      const use = new Map();
+      for (const h of stock.holds) {
+        if (h.from > state.to || h.to < state.from) continue;
+        const a = h.from > state.from ? h.from : state.from, z = h.to < state.to ? h.to : state.to;
+        for (let d = parse(a), k = ymd(d); k <= z; d.setDate(d.getDate() + 1), k = ymd(d)) {
+          for (const [id, q] of h.lines) {
+            let days = use.get(id);
+            if (!days) use.set(id, (days = new Map()));
+            days.set(k, (days.get(k) || 0) + q);
+          }
+        }
+      }
+      for (const p of pieces) {
+        let peak = 0;
+        const days = use.get(p.id);
+        if (days) for (const q of days.values()) if (q > peak) peak = q;
+        out.set(p.id, Math.max(0, owned(p) - peak));
+      }
+    }
+    stock.key = key; stock.free = out;
+    return out;
+  }
+  // The most of a piece that can be asked for right now.
+  function limit(p) {
+    if (!offered(p)) return 0;
+    const f = freeMap();
+    return f.has(p.id) ? f.get(p.id) : owned(p);
+  }
+  // When the days change or fresh stock arrives, a quantity that no longer fits comes down to what is free, and says so.
+  function fit() {
+    let changed = false;
+    for (const p of pieces) {
+      const n = state.qty[p.id] || 0;
+      if (!n) continue;
+      const top = limit(p);
+      if (n <= top) continue;
+      if (top > 0) state.qty[p.id] = top; else delete state.qty[p.id];
+      setText(p.note, !offered(p) ? '' : freeMap().has(p.id) ? (top > 0 ? 'Only ' + num(top) + ' free on these days.' : 'Booked on these days.') : 'We have ' + num(top) + '.');
+      changed = true;
+    }
+    if (changed) keep();
+  }
+  // A request gets an id of its own when it is handed over. Changed afterwards, it becomes the next version of the same request.
+  const ID_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function newId() {
+    const a = new Uint8Array(20);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let i = 0; i < 20; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.from(a, (x) => ID_ABC[x % 32]).join('');
+  }
+  const contentSig = () => JSON.stringify([state.from, state.to, chosen().map((l) => [l.id, l.qty]), clean(state.name, 80), clean(state.phone, 24), clean(state.event, 40), clean(state.venue, 160), String(state.notes || '').trim().slice(0, 600)]);
+  function stampRequest() {
+    if (!BE) return '';
+    const r = state.req, sig = contentSig();
+    if (!r.id || r.sig !== sig) {
+      if (!r.chain || r.seq >= 99) { r.chain = newId(); r.seq = 0; }
+      r.id = r.seq === 0 ? r.chain : newId();
+      r.seq += 1; r.sig = sig; r.done = false;
+      keep();
+    }
+    return 'R-' + r.id.slice(0, 6);
+  }
+  // Hands the team's desk a copy of the request. WhatsApp carries the request either way, so a failure here stays quiet.
+  async function saveRequest() {
+    const r = state.req;
+    if (!BE || !r.id || r.done) { if (BE && r.done) noteSaved(r.id); return; }
+    const id = r.id, text = (v) => ({ stringValue: v });
+    const write = {
+      update: {
+        name: 'projects/' + BE.projectId + '/databases/(default)/documents/requests/' + id,
+        fields: {
+          v: { integerValue: '1' }, status: text('new'), name: text(clean(state.name, 80)), phone: text(clean(state.phone, 24)), event: text(clean(state.event, 40)),
+          venue: text(clean(state.venue, 160)), notes: text(String(state.notes || '').trim().slice(0, 600)), from: text(state.from), to: text(state.to),
+          items: text(JSON.stringify(chosen().map((l) => [l.id, l.qty]))), chain: text(r.chain), seq: { integerValue: String(r.seq) },
+        },
+      },
+      updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
+      currentDocument: { exists: false },
+    };
+    try {
+      const res = await fetch(API + ':commit' + KEYQ, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ writes: [write] }), keepalive: true });
+      // 409: this very version is already there, from an earlier press of the button
+      if (res.ok || res.status === 409) {
+        if (state.req.id === id) { state.req.done = true; keep(); }
+        noteSaved(id);
+      }
+    } catch { /* stays quiet */ }
+  }
+  function noteSaved(id) {
+    if (el['sent-saved'] && state.req.id === id) setText(el['sent-saved'], 'Our team has a copy of this request too. Your reference is R-' + id.slice(0, 6) + '.');
+  }
+
   // ---- what is chosen
   const chosen = () => pieces.filter((p) => state.qty[p.id] > 0).map((p) => ({ id: p.id, name: p.name, qty: state.qty[p.id], unit: p.unit }));
   const setsWord = (n) => (n === 1 ? ' set' : ' sets');
@@ -79,7 +215,7 @@
   const clean = (s, max) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
   // The request as plain text: what the team receives.
-  function requestText() {
+  function requestText(ref) {
     const list = chosen();
     const out = ['Booking request for Vinayak Furnico'];
     if (!datesProblem()) { const a = parse(state.from), b = parse(state.to); out.push('Dates: ' + rangeText(a, b) + ' (' + daysWord(dayCount(a, b)) + ')'); }
@@ -92,6 +228,7 @@
     add('Name', state.name, 80); add('Phone', state.phone, 20); add('Event', state.event, 40); add('Venue', state.venue, 160);
     const notes = String(state.notes || '').trim().slice(0, 600);
     if (notes) out.push('Notes: ' + notes);
+    if (ref) out.push('Ref: ' + ref);
     return out.join('\n');
   }
 
@@ -111,6 +248,10 @@
     }
     const a = parse(state.from), b = parse(state.to);
     if (!a || a < today()) { state.from = ''; state.to = ''; } else if (!b || b < a) state.to = state.from;
+    const r = saved.req;
+    if (r && typeof r === 'object' && /^[A-Z0-9]{20}$/.test(r.chain) && /^[A-Z0-9]{20}$/.test(r.id) && Number.isInteger(r.seq) && r.seq > 0 && r.seq < 100 && typeof r.sig === 'string') {
+      state.req = { chain: r.chain, seq: r.seq, id: r.id, sig: r.sig.slice(0, 6000), done: r.done === true };
+    }
   }
 
   // ---- drawing
@@ -131,14 +272,37 @@
     for (const k of ['from-b', 'to-b']) { if (badB) el[k].setAttribute('aria-invalid', 'true'); else el[k].removeAttribute('aria-invalid'); }
     for (const k of ['from-a', 'to-a']) { if (problem && !blank) el[k].setAttribute('aria-invalid', 'true'); else el[k].removeAttribute('aria-invalid'); }
   }
+  const unitWord = (p, n) => (p.unit === 'sets' ? (n === 1 ? 'set' : 'sets') : n === 1 ? 'piece' : 'pieces');
+  function labelText(p, free) {
+    let t;
+    if (free.has(p.id)) { const f = free.get(p.id); t = f === 0 ? 'Booked on your dates' : num(f) + ' free on your dates'; }
+    else { const own = owned(p); t = own === 1 ? '1 ' + unitWord(p, 1) : 'Up to ' + num(own) + ' ' + unitWord(p, own); }
+    return t + (p.about ? '. ' + p.about + '.' : '');
+  }
   function drawPieces() {
+    const free = freeMap();
     for (const p of pieces) {
-      const n = state.qty[p.id] || 0;
+      const n = state.qty[p.id] || 0, top = limit(p);
       if (!typing(p.input)) p.input.value = n ? String(n) : '';
       p.less.disabled = n === 0;
-      p.more.disabled = n >= p.max;
+      p.more.disabled = n >= top;
+      p.input.disabled = top === 0 && n === 0;
       p.node.classList.toggle('piece--chosen', n > 0);
+      p.node.classList.toggle('piece--full', free.has(p.id) && free.get(p.id) === 0);
+      if (stock.ready) { p.node.hidden = !offered(p); setText(p.label, labelText(p, free)); }
     }
+    if (stock.ready) drawCounts();
+  }
+  // A piece the team has taken off the list leaves the page, and the counts follow.
+  function drawCounts() {
+    const n = { chair: 0, sofa: 0, table: 0 };
+    for (const p of pieces) if (offered(p) && p.kind in n) n[p.kind]++;
+    for (const k of Object.keys(n)) {
+      const tab = $('#tab-' + k + ' .seg__n'), hero = $('.kinds a[data-kind="' + k + '"] .kinds__n');
+      if (tab) setText(tab, String(n[k]));
+      if (hero) setText(hero, String(n[k]));
+    }
+    for (const node of $$('[data-n-all]')) setText(node, String(n.chair + n.sofa + n.table));
   }
   function drawChosen() {
     const list = chosen();
@@ -225,15 +389,16 @@
   function onFrom(v) {
     state.from = v;
     if (state.from && (!state.to || state.to < state.from)) state.to = state.from;
-    keep(); draw();
+    fit(); keep(); draw();
+    refreshStock(30000);
   }
-  function onTo(v) { state.to = v; keep(); draw(); }
+  function onTo(v) { state.to = v; fit(); keep(); draw(); refreshStock(30000); }
   for (const k of ['from-a', 'from-b']) el[k].addEventListener('change', () => onFrom(el[k].value));
   for (const k of ['to-a', 'to-b']) el[k].addEventListener('change', () => onTo(el[k].value));
 
   // ---- events: quantities
   function setQty(p, n) {
-    const v = Math.max(0, Math.min(p.max, n | 0));
+    const v = Math.max(0, Math.min(limit(p), n | 0));
     if (v > 0) state.qty[p.id] = v; else delete state.qty[p.id];
     say(el['form-msg'], '', false);
     keep(); draw();
@@ -245,7 +410,8 @@
       const v = digits(p.input.value).slice(0, 5);
       if (v !== p.input.value) p.input.value = v;
       const n = v ? parseInt(v, 10) : 0;
-      setText(p.note, n > p.max ? 'We have ' + num(p.max) + '.' : '');
+      const top = limit(p);
+      setText(p.note, n <= top ? '' : freeMap().has(p.id) ? (top > 0 ? 'Only ' + num(top) + ' free on these days.' : 'Booked on these days.') : 'We have ' + num(top) + '.');
       setQty(p, n);
     });
     p.input.addEventListener('blur', () => { p.input.value = state.qty[p.id] ? String(state.qty[p.id]) : ''; });
@@ -311,6 +477,7 @@
   // ---- sending. WhatsApp opens from a plain link, so the check runs on its click and holds the link back when something is missing.
   function showSent(text) {
     setText(el['sent-text'], text);
+    if (el['sent-saved']) setText(el['sent-saved'], '');
     el['sent-wa'].setAttribute('href', WA + '?text=' + encodeURIComponent(text));
     el['request-form'].hidden = true;
     el.sent.hidden = false;
@@ -322,16 +489,17 @@
   el.wa.addEventListener('click', (e) => {
     const bad = firstProblem();
     if (bad) { e.preventDefault(); pointAt(bad); return; }
-    const text = requestText();
+    const text = requestText(stampRequest());
     el.wa.setAttribute('href', WA + '?text=' + encodeURIComponent(text));
-    // the link opens WhatsApp; this page then says what to do next
-    setTimeout(() => showSent(text), 400);
+    // the link opens WhatsApp; this page then says what to do next, and the team's desk gets its copy
+    setTimeout(() => { showSent(text); saveRequest(); }, 400);
   });
   el.copy.addEventListener('click', async () => {
     const bad = firstProblem();
     if (bad) { pointAt(bad); return; }
-    const ok = await copyText(requestText());
+    const ok = await copyText(requestText(stampRequest()));
     say(el['form-msg'], ok ? 'Copied. Paste it in a message to us.' : 'Copying is blocked here. Use the WhatsApp button instead.', !ok);
+    if (ok) saveRequest();
   });
   // Enter in a field checks the request and moves to the WhatsApp button; nothing is sent from the form itself.
   el['request-form'].addEventListener('submit', (e) => e.preventDefault());
@@ -348,6 +516,7 @@
   });
   el['sent-new'].addEventListener('click', () => {
     state.qty = {}; state.notes = ''; state.from = ''; state.to = '';
+    state.req = { chain: '', seq: 0, id: '', sig: '', done: false };
     touched = false;
     keep();
     for (const p of pieces) setText(p.note, '');
@@ -431,6 +600,12 @@
     take(saved);
     for (const [id, key] of FIELDS) el[id].value = state[key] || '';
     draw();
+    if (BE) {
+      loadStock();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshStock(120000); });
+      // the team's way in
+      if (el['team-link'] && typeof BE.desk === 'string' && /^(https:\/\/|\/)[^\s]*$/.test(BE.desk)) { el['team-link'].setAttribute('href', BE.desk); el['team-link'].hidden = false; }
+    }
   }
   const hot = window.claude && window.claude.hot;
   if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => state);
